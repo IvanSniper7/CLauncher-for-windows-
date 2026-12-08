@@ -1,0 +1,24 @@
+name: Build exe
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unpack
+        shell: pwsh
+        run: Expand-Archive CLauncher.zip -DestinationPath src
+      - name: Build
+        shell: pwsh
+        working-directory: src/CLauncher
+        run: |
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --noconsole --onefile --name CLauncher --icon assets/icon.ico --add-data "assets;assets" main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CLauncher-windows
+          path: src/CLauncher/dist/CLauncher.exe
